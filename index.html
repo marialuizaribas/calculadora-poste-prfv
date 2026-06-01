@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimensionamento de Postes PRFV</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =============================================
+       TELA 1: LOGIN
+       Aparece primeiro. Após login, some e aparece o app.
+  ============================================= -->
+  <div id="tela-login">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="logo-icone">⬡</span>
+        <h1>Postes PRFV</h1>
+        <p>Dimensionamento estrutural</p>
+      </div>
+      <div class="campo">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com" />
+      </div>
+      <div class="campo">
+        <label>Senha</label>
+        <input type="password" id="login-senha" placeholder="••••••••" />
+      </div>
+      <button class="btn-primario" onclick="fazerLogin()">Entrar</button>
+      <p class="login-rodape">Não tem conta? <a href="#" onclick="criarConta()">Criar conta</a></p>
+      <p id="login-erro" class="erro" style="display:none"></p>
+    </div>
+  </div>
+
+  <!-- =============================================
+       TELA 2: APLICATIVO PRINCIPAL
+       Só aparece depois do login.
+  ============================================= -->
+  <div id="tela-app" style="display:none">
+
+    <!-- Barra superior -->
+    <header class="cabecalho">
+      <div class="cabecalho-esquerda">
+        <span class="logo-icone">⬡</span>
+        <span class="cabecalho-titulo">Postes PRFV</span>
+      </div>
+      <div class="cabecalho-direita">
+        <span id="nome-usuario" class="usuario-nome"></span>
+        <button class="btn-secundario" onclick="sair()">Sair</button>
+      </div>
+    </header>
+
+    <div class="layout-principal">
+
+      <!-- ==========================================
+           PAINEL ESQUERDO: ENTRADAS DE DADOS
+      ========================================== -->
+      <aside class="painel-entradas">
+
+        <div class="entradas-header">
+          <h2>Dados de entrada</h2>
+          <p>Preencha todos os campos abaixo</p>
+        </div>
+
+        <!-- BLOCO 1: FIBRA -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">1</span>
+            Propriedades da Fibra de Vidro
+          </div>
+          <div class="bloco-ajuda">
+            Dados do fornecedor da fibra (certificado técnico)
+          </div>
+
+          <div class="campo">
+            <label>
+              Módulo de elasticidade da fibra — E<sub>f</sub>
+              <span class="dica" title="Resistência da fibra à deformação. Fibra E-glass típica: 72.000–81.400 N/mm²">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="Ef" value="81400" step="100" />
+              <span class="unidade">N/mm²</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Coeficiente de Poisson da fibra — ν<sub>f</sub>
+              <span class="dica" title="Razão entre deformação lateral e longitudinal. Para fibra de vidro: 0.20 a 0.25">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="nuf" value="0.2" step="0.01" min="0.1" max="0.4" />
+              <span class="unidade">adimensional</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Densidade da fibra — ρ<sub>f</sub>
+              <span class="dica" title="Massa por volume. Fibra E-glass: 2.54–2.68 g/cm³">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="df" value="2.68" step="0.01" />
+              <span class="unidade">g/cm³</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 2: RESINA -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">2</span>
+            Propriedades da Resina Poliéster
+          </div>
+          <div class="bloco-ajuda">
+            Dados do fornecedor da resina (certificado técnico)
+          </div>
+
+          <div class="campo">
+            <label>
+              Módulo de elasticidade da resina — E<sub>m</sub>
+              <span class="dica" title="Resistência da resina à deformação. Poliéster típico: 3.000–4.000 N/mm²">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="Em" value="3275" step="50" />
+              <span class="unidade">N/mm²</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Módulo de cisalhamento da resina — G<sub>m</sub>
+              <span class="dica" title="Resistência ao corte/torção. Calculado como Em / (2×(1+νm)). Para ν=0.3: Gm ≈ 1.260 N/mm²">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="Gm" value="2300" step="50" />
+              <span class="unidade">N/mm²</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Coeficiente de Poisson da resina — ν<sub>m</sub>
+              <span class="dica" title="Para poliéster: tipicamente 0.30 a 0.35">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="num" value="0.3" step="0.01" min="0.1" max="0.5" />
+              <span class="unidade">adimensional</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Densidade da resina — ρ<sub>m</sub>
+              <span class="dica" title="Poliéster insaturado: 1.10–1.20 g/cm³">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="dm" value="1.1" step="0.01" />
+              <span class="unidade">g/cm³</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 3: RESISTÊNCIAS DO COMPOSTO -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">3</span>
+            Resistências Características do Composto
+          </div>
+          <div class="bloco-ajuda">
+            Obtidas em ensaios laboratoriais do laminado final (ASTM D638, D790, D695)
+          </div>
+
+          <div class="campo">
+            <label>
+              Resistência máxima à tração — σ<sub>t</sub>
+              <span class="dica" title="Tensão máxima antes da ruptura em tração. Ensaio ASTM D638. Valores típicos PRFV: 200–350 MPa">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="sig_t" value="300" step="5" />
+              <span class="unidade">MPa</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Resistência máxima à flexão — σ<sub>flex</sub>
+              <span class="dica" title="Tensão máxima em ensaio de flexão (3 pontos). ASTM D790. Valores típicos PRFV: 250–400 MPa">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="sig_f" value="350" step="5" />
+              <span class="unidade">MPa</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Resistência máxima à compressão — σ<sub>comp</sub>
+              <span class="dica" title="Tensão máxima em compressão axial. ASTM D695. Valores típicos PRFV: 200–280 MPa">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="sig_c" value="230" step="5" />
+              <span class="unidade">MPa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 4: GEOMETRIA DO POSTE -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">4</span>
+            Geometria do Poste
+          </div>
+          <div class="bloco-ajuda">
+            Dimensões físicas do poste a ser dimensionado
+          </div>
+
+          <div class="campo">
+            <label>
+              Altura total do poste
+              <span class="dica" title="Comprimento total do poste, da base até o topo. Ex: 10,5 m para modelo 300/10,5">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="altura" value="10.5" step="0.5" min="6" max="18" />
+              <span class="unidade">metros</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Comprimento de empotramentos (enterrado)
+              <span class="dica" title="Parte do poste enterrada no solo. Normalmente 1/6 da altura total. Para 10,5m: ~1,75m">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="L_emp" value="1.75" step="0.25" min="0.5" max="4" />
+              <span class="unidade">metros</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Diâmetro interno no topo (diâmetro do mandril)
+              <span class="dica" title="Diâmetro interno do poste no ponto mais alto. Define o diâmetro do mandril de bobinamento. Ex: 17 cm">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="D_cima" value="17" step="0.5" min="8" max="40" />
+              <span class="unidade">cm</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Conicidade (aumento de diâmetro por metro)
+              <span class="dica" title="Quanto o diâmetro interno cresce a cada metro, da cima para a base. Ex: 1,5 cm/m significa que a base fica 1,5 × altura maior que o topo">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="conicidade" value="1.5" step="0.1" min="0.5" max="4" />
+              <span class="unidade">cm/m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 5: CARGAS -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">5</span>
+            Cargas Aplicadas
+          </div>
+          <div class="bloco-ajuda">
+            Esforços que o poste deve suportar em serviço (conforme norma UTE)
+          </div>
+
+          <div class="campo">
+            <label>
+              Carga nominal de flexão — F
+              <span class="dica" title="Força horizontal aplicada no topo do poste (cabo + vento). Norma UTE classifica em 300, 600, 1000, 1200, 1500 daN">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="F_nom" value="1200" step="100" min="100" max="5000" />
+              <span class="unidade">daN</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Carga de compressão axial
+              <span class="dica" title="Força vertical aplicada no topo (peso dos cabos + equipamentos). Para poste 10,5m classe 1200: tipicamente 1.500 daN">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="F_comp" value="1500" step="100" min="0" max="10000" />
+              <span class="unidade">daN</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Coeficiente de segurança mínimo requerido
+              <span class="dica" title="Fator de segurança exigido pela norma UTE. Valor mínimo: 2,0 (ou seja, o poste deve suportar o dobro da carga nominal)">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="CS_min" value="2.0" step="0.1" min="1.0" max="5.0" />
+              <span class="unidade">adimensional</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Deflexão máxima permitida no topo
+              <span class="dica" title="Deslocamento máximo da ponta do poste sob carga nominal, em % da altura livre. Ex: 10% de 8,75m = 875mm">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="flecha_max" value="10" step="1" min="5" max="20" />
+              <span class="unidade">% da altura livre</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 6: EQUIPAMENTO DE BOBINAMENTO -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">6</span>
+            Parâmetros do Equipamento de Bobinamento
+          </div>
+          <div class="bloco-ajuda">
+            Configuração da máquina de filament winding usada na fabricação
+          </div>
+
+          <div class="campo">
+            <label>
+              Ângulo de bobinamento
+              <span class="dica" title="Ângulo das fibras em relação ao eixo longitudinal do poste. ±15° é o mais comum para postes. Altera as propriedades mecânicas diretamente.">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="angulo" value="15" step="1" min="5" max="85" />
+              <span class="unidade">graus (±θ)</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Quantidade de fios simultâneos
+              <span class="dica" title="Número de filamentos que a máquina deposita ao mesmo tempo. Afeta a gramatura por camada.">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="n_fios" value="50" step="1" min="1" max="200" />
+              <span class="unidade">fios</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              Largura do pente (olhal guia)
+              <span class="dica" title="Largura da faixa de fibra depositada a cada passagem. Afeta a cobertura por camada.">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="largura_pente" value="150" step="5" min="10" max="500" />
+              <span class="unidade">mm</span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>
+              TEX da fibra (massa linear)
+              <span class="dica" title="Massa em gramas por 1.000 metros de roving. TEX 2200 = 2,2 g/m. Define a gramatura depositada por camada.">?</span>
+            </label>
+            <div class="campo-unidade">
+              <input type="number" id="tex" value="2200" step="100" min="500" max="9600" />
+              <span class="unidade">g/km</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 7: DIMENSIONAMENTO POR SEGMENTO -->
+        <div class="bloco">
+          <div class="bloco-titulo">
+            <span class="bloco-numero">7</span>
+            Número de Camadas por Segmento
+          </div>
+          <div class="bloco-ajuda">
+            Informe quantas camadas de fibra cada trecho do poste terá.
+            A base (fundo) precisa de mais camadas que o topo.
+            Mínimo recomendado: 4 camadas.
+          </div>
+          <div id="tabela-camadas"></div>
+        </div>
+
+        <div class="botao-calcular-wrapper">
+          <button class="btn-calcular" onclick="calcular()">
+            ▶ Calcular dimensionamento
+          </button>
+        </div>
+
+      </aside>
+
+      <!-- ==========================================
+           PAINEL DIREITO: RESULTADOS
+      ========================================== -->
+      <main class="painel-resultados" id="painel-resultados">
+
+        <!-- Estado inicial (antes de calcular) -->
+        <div id="estado-inicial" class="estado-inicial">
+          <div class="estado-inicial-icone">⬡</div>
+          <h3>Preencha os dados e clique em calcular</h3>
+          <p>Os resultados aparecerão aqui: gráficos do perfil do poste, coeficientes de segurança por segmento, flecha e relatório completo.</p>
+        </div>
+
+        <!-- Resultados (aparecem após calcular) -->
+        <div id="area-resultados" style="display:none">
+
+          <!-- Métricas resumo -->
+          <div class="secao-titulo">Resumo dos resultados</div>
+          <div class="grade-metricas">
+            <div class="cartao-metrica" id="m-flecha">
+              <div class="metrica-rotulo">Flecha total</div>
+              <div class="metrica-valor">—</div>
+              <div class="metrica-status">—</div>
+            </div>
+            <div class="cartao-metrica" id="m-cs">
+              <div class="metrica-rotulo">CS mín. flexão</div>
+              <div class="metrica-valor">—</div>
+              <div class="metrica-status">—</div>
+            </div>
+            <div class="cartao-metrica" id="m-peso">
+              <div class="metrica-rotulo">Peso estimado</div>
+              <div class="metrica-valor">—</div>
+              <div class="metrica-status">—</div>
+            </div>
+            <div class="cartao-metrica" id="m-fibra">
+              <div class="metrica-rotulo">Consumo de fibra</div>
+              <div class="metrica-valor">—</div>
+              <div class="metrica-status">—</div>
+            </div>
+          </div>
+
+          <!-- Aviso de aprovação geral -->
+          <div id="aviso-aprovacao" class="aviso"></div>
+
+          <!-- Gráfico: perfil do poste (SVG desenhado pela calculadora) -->
+          <div class="secao-titulo">Perfil do poste — vista lateral (escala real)</div>
+          <div class="cartao-grafico">
+            <svg id="svg-poste" width="100%" viewBox="0 0 700 340" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <!-- Gráficos Chart.js -->
+          <div class="grade-graficos">
+            <div class="cartao-grafico">
+              <div class="grafico-titulo">Coeficiente de segurança por segmento</div>
+              <div style="position:relative;height:220px"><canvas id="grafico-cs" role="img" aria-label="Coeficiente de segurança à flexão por segmento do poste"></canvas></div>
+            </div>
+            <div class="cartao-grafico">
+              <div class="grafico-titulo">Tensão efetiva de flexão (MPa)</div>
+              <div style="position:relative;height:220px"><canvas id="grafico-tensao" role="img" aria-label="Tensão efetiva de flexão por segmento"></canvas></div>
+            </div>
+            <div class="cartao-grafico">
+              <div class="grafico-titulo">Flecha acumulada (mm)</div>
+              <div style="position:relative;height:220px"><canvas id="grafico-flecha" role="img" aria-label="Deflexão acumulada ao longo do poste"></canvas></div>
+            </div>
+            <div class="cartao-grafico">
+              <div class="grafico-titulo">Diâmetro externo por segmento (mm)</div>
+              <div style="position:relative;height:220px"><canvas id="grafico-diam" role="img" aria-label="Diâmetro externo ao longo do poste"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Tabela detalhada por segmento -->
+          <div class="secao-titulo">Resultados detalhados por segmento</div>
+          <div class="tabela-wrapper">
+            <table class="tabela-resultados" id="tabela-resultados">
+              <thead>
+                <tr>
+                  <th>Segmento (m)</th>
+                  <th>Ø ext (mm)</th>
+                  <th>Espessura (mm)</th>
+                  <th>Camadas</th>
+                  <th>CS Flexão</th>
+                  <th>CS Compressão</th>
+                  <th>σ eff (MPa)</th>
+                  <th>σ flamb. (MPa)</th>
+                  <th>Aprovado?</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-resultados"></tbody>
+            </table>
+          </div>
+
+          <!-- Estrutura recomendada -->
+          <div class="secao-titulo">Estrutura de fabricação recomendada</div>
+          <div class="cartao-estrutura" id="estrutura-texto"></div>
+
+          <!-- Botão PDF -->
+          <div class="botao-pdf-wrapper">
+            <button class="btn-pdf" onclick="gerarPDF()">⬇ Baixar relatório em PDF</button>
+          </div>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script src="calculo.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
